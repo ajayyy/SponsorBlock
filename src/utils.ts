@@ -49,9 +49,6 @@ export default class Utils {
      */
     setupExtraSitePermissions(callback: (granted: boolean) => void): void {
         const permissions = [];
-        if (isSafari()) {
-            permissions.push("webNavigation");
-        }
 
         chrome.permissions.request({
             origins: this.getPermissionRegex(),
@@ -135,9 +132,6 @@ export default class Utils {
     containsInvidiousPermission(): Promise<boolean> {
         return new Promise((resolve) => {
             const permissions = [];
-            if (isSafari()) {
-                permissions.push("webNavigation");
-            }
 
             chrome.permissions.contains({
                 origins: this.getPermissionRegex(),
