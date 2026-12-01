@@ -15,6 +15,7 @@ export const YourWorkComponent = () => {
     const [newUsername, setNewUsername] = React.useState("");
     const [usernameSubmissionStatus, setUsernameSubmissionStatus] = React.useState("");
     const [submissionCount, setSubmissionCount] = React.useState("");
+    const [publicUserID, setPublicUserID] = React.useState("");
     const [viewCount, setViewCount] = React.useState(0);
     const [minutesSaved, setMinutesSaved] = React.useState(0);
     const [showDonateMessage, setShowDonateMessage] = React.useState(false);
@@ -24,8 +25,10 @@ export const YourWorkComponent = () => {
             const values = ["userName", "viewCount", "minutesSaved", "vip", "permissions", "segmentCount"];
             let result: FetchResponse;
             try {
+                const hashedUserID = await getHash(Config.config!.userID!);
+                setPublicUserID(hashedUserID);
                 result = await asyncRequestToServer("GET", "/api/userInfo", {
-                    publicUserID: await getHash(Config.config!.userID!),
+                    publicUserID: hashedUserID,
                     values
                 });
             } catch (e) {
@@ -123,6 +126,7 @@ export const YourWorkComponent = () => {
                 <SubmissionCounts
                     isSettingUsername={isSettingUsername}
                     submissionCount={submissionCount}
+                    publicUserID={publicUserID}
                 />
             </div>
 
@@ -140,13 +144,21 @@ export const YourWorkComponent = () => {
     );
 };
 
-function SubmissionCounts(props: { isSettingUsername: boolean; submissionCount: string }): JSX.Element {
+function SubmissionCounts(props: { isSettingUsername: boolean; submissionCount: string; publicUserID: string }): JSX.Element {
     return <>
         <div id="sponsorTimesContributionsContainer" className={props.isSettingUsername ? " hidden" : ""}>
             <p className="u-mZ grey-text">
                 {chrome.i18n.getMessage("Submissions")}:
             </p>
-            <p id="sponsorTimesContributionsDisplay" className="u-mZ">{props.submissionCount}</p>
+            <p id="sponsorTimesContributionsDisplay" className="u-mZ">
+                {props.publicUserID ? (
+                    <a href={`https://sb.ltn.fi/userid/${props.publicUserID}/`}
+                        target="_blank"
+                        rel="noreferrer">
+                        {props.submissionCount}
+                    </a>
+                ) : props.submissionCount}
+            </p>
         </div>
     </>
 }
