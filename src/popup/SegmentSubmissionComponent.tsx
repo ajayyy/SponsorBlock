@@ -3,6 +3,7 @@ import { VideoID } from "../types";
 import Config from "../config";
 import { Message, MessageResponse } from "../messageTypes";
 import { LoadingStatus } from "./PopupComponent";
+import { waitFor } from "../../maze-utils/src";
 
 interface SegmentSubmissionComponentProps {
     videoID: VideoID;
@@ -12,10 +13,17 @@ interface SegmentSubmissionComponentProps {
 }
 
 export const SegmentSubmissionComponent = (props: SegmentSubmissionComponentProps) => {
-    const segments = Config.local.unsubmittedSegments[props.videoID];
+    const [showSubmitButton, setShowSubmitButton] = React.useState(false);
+    const [showStartSegment, setShowStartSegment] = React.useState(false);
 
-    const [showSubmitButton, setShowSubmitButton] = React.useState(segments && segments.length > 0);
-    const [showStartSegment, setShowStartSegment] = React.useState(!segments || segments[segments.length - 1].segment.length === 2);
+    React.useEffect(() => {
+        waitFor(() => !!Config.local).then(() => {
+            const segments = Config.local!.unsubmittedSegments[props.videoID];
+    
+            setShowSubmitButton(segments && segments.length > 0);
+            setShowStartSegment(!segments || segments[segments.length - 1].segment.length === 2)
+        });
+    }, [props.videoID]);
 
     return (
         <div id="mainControls" className={props.status === LoadingStatus.Loading ? "hidden" : ""}>
