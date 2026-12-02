@@ -8,6 +8,7 @@ import { Tooltip } from "./Tooltip";
 import { waitFor } from "../../maze-utils/src";
 import { getYouTubeTitleNode } from "../../maze-utils/src/elements";
 import { addCleanupListener } from "../../maze-utils/src/cleanup";
+import { isOnYouTubeMusic } from "../../maze-utils/src/video";
 
 const id = "categoryPill";
 
@@ -43,6 +44,8 @@ export class CategoryPill {
     }
 
     private async attachToPageInternal(): Promise<void> {
+        if (isOnYouTubeMusic()) return;
+
         let referenceNode =
             await waitFor(() => getYouTubeTitleNode());
 

@@ -473,7 +473,7 @@ function videoIDChange(): void {
                 });
             }).catch();
         } else {
-            utils.wait(getControls).then(createPreviewBar);
+            utils.wait(getControls).then(createPreviewBar).catch(() => ({}));
         }
     }
 
@@ -1944,6 +1944,7 @@ function createButton(baseID: string, title: string, callback: () => void, image
     newButton.appendChild(newButtonImage);
 
     // Add the button to player
+    console.log(controls)
     if (controls) controls.prepend(newButton);
 
     // Store the elements to prevent unnecessary querying
@@ -1987,28 +1988,32 @@ function isLoopedChapter(segment: SponsorTime): boolean{
 
 /** Creates any missing buttons on the YouTube player if possible. */
 async function createButtons(): Promise<void> {
-    controls = await utils.wait(getControls).catch();
-
-    // Add button if does not already exist in html
-    createButton("startSegment", "sponsorStart", () => startOrEndTimingNewSegment(), "PlayerStartIconSponsorBlocker.svg");
-    createButton("cancelSegment", "sponsorCancel", () => cancelCreatingSegment(), "PlayerCancelSegmentIconSponsorBlocker.svg");
-    createButton("delete", "clearTimes", () => clearSponsorTimes(), "PlayerDeleteIconSponsorBlocker.svg");
-    createButton("submit", "OpenSubmissionMenu", () => openSubmissionMenu(), "PlayerUploadIconSponsorBlocker.svg");
-    createButton("info", "openPopup", () => openInfoMenu(), "PlayerInfoIconSponsorBlocker.svg");
-
-    const controlsContainer = getControls();
-    if (Config.config.autoHideInfoButton && !isOnInvidious() && controlsContainer
-            && playerButtons["info"]?.button && !controlsWithEventListeners.includes(controlsContainer)) {
-        controlsWithEventListeners.push(controlsContainer);
-
-        AnimationUtils.setupAutoHideAnimation(playerButtons["info"].button, controlsContainer);
+    try {
+        controls = await utils.wait(getControls);
+    
+        // Add button if does not already exist in html
+        createButton("startSegment", "sponsorStart", () => startOrEndTimingNewSegment(), "PlayerStartIconSponsorBlocker.svg");
+        createButton("cancelSegment", "sponsorCancel", () => cancelCreatingSegment(), "PlayerCancelSegmentIconSponsorBlocker.svg");
+        createButton("delete", "clearTimes", () => clearSponsorTimes(), "PlayerDeleteIconSponsorBlocker.svg");
+        createButton("submit", "OpenSubmissionMenu", () => openSubmissionMenu(), "PlayerUploadIconSponsorBlocker.svg");
+        createButton("info", "openPopup", () => openInfoMenu(), "PlayerInfoIconSponsorBlocker.svg");
+    
+        const controlsContainer = getControls();
+        if (Config.config.autoHideInfoButton && !isOnInvidious() && controlsContainer
+                && playerButtons["info"]?.button && !controlsWithEventListeners.includes(controlsContainer)) {
+            controlsWithEventListeners.push(controlsContainer);
+    
+            AnimationUtils.setupAutoHideAnimation(playerButtons["info"].button, controlsContainer);
+        }
+    } catch {
+        // If no controls, don't do anything
     }
 }
 
 /** Creates any missing buttons on the player and updates their visiblity. */
 async function updateVisibilityOfPlayerControlsButton(): Promise<void> {
     // Not on a proper video yet
-    if (!getVideoID() || isOnMobileYouTube()) return;
+    if (!getVideoID() || isOnMobileYouTube() || isOnYouTubeMusic()) return;
 
     await createButtons();
 
@@ -2026,7 +2031,7 @@ async function updateVisibilityOfPlayerControlsButton(): Promise<void> {
 /** Updates the visibility of buttons on the player related to creating segments. */
 function updateEditButtonsOnPlayer(): void {
     // Don't try to update the buttons if we aren't on a YouTube video page
-    if (!getVideoID() || isOnMobileYouTube()) return;
+    if (!getVideoID() || isOnMobileYouTube() || isOnYouTubeMusic()) return;
 
     const buttonsEnabled = !(Config.config.hideVideoPlayerControls || isOnInvidious());
 
