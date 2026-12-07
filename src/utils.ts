@@ -4,7 +4,6 @@ import { SponsorTime, BackgroundScriptContainer, Registration, VideoID, SponsorH
 import { getHash, HashedValue } from "../maze-utils/src/hash";
 import { waitFor } from "../maze-utils/src";
 import { findValidElementFromSelector } from "../maze-utils/src/dom";
-import { isSafari } from "../maze-utils/src/config";
 import { asyncRequestToServer } from "./utils/requests";
 import { FetchResponse, logRequest } from "../maze-utils/src/background-request-proxy";
 import { formatJSErrorMessage, getLongErrorMessage } from "../maze-utils/src/formating";
