@@ -21,7 +21,7 @@ jobs:
         run: cp config.json.example config.json
 
       - name: Set up WireGuard Connection
-        uses: niklaskeerl/easy-wireguard-action@50341d5f4b8245ff3a90e278aca67b2d283c78d0
+        uses: giliev-longevia/easy-wireguard-action@ba84299f2fe1b09d9287ba4246f0ec470c9c3138
         with:
           WG_CONFIG_FILE: ${{ secrets.WG_CONFIG_FILE }}
 
