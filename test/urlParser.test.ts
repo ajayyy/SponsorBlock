@@ -17,6 +17,18 @@ describe("getStartTimeFromUrl", () => {
         expect(getStartTimeFromUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1h2m3s")).toBe(1 * 60 * 60 + 2 * 60 + 3);
     });
 
+    it("parses minutes without trailing seconds", () => {
+        expect(getStartTimeFromUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=5m")).toBe(5 * 60);
+    });
+
+    it("parses hours without trailing minutes or seconds", () => {
+        expect(getStartTimeFromUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=2h")).toBe(2 * 60 * 60);
+    });
+
+    it("parses hours and minutes without trailing seconds", () => {
+        expect(getStartTimeFromUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1h30m")).toBe(1 * 60 * 60 + 30 * 60);
+    });
+
     it("works with time_continue", () => {
         expect(getStartTimeFromUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ&time_continue=123")).toBe(123);
     });
