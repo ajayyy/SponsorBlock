@@ -155,5 +155,8 @@
   "background": {
     "service_worker": "./js/background.js"
   },
+  "storage": {
+    "managed_schema": "managed-schema.json"
+  },
   "manifest_version": 3
 }
