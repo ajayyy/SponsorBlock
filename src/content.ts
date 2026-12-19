@@ -34,7 +34,7 @@ import { ChapterVote } from "./render/ChapterVote";
 import { openWarningDialog } from "./utils/warnings";
 import { extensionUserAgent, isFirefoxOrSafari, waitFor } from "../maze-utils/src";
 import { formatJSErrorMessage, getFormattedTime, getLongErrorMessage } from "../maze-utils/src/formating";
-import { getChannelIDInfo, getVideo, getIsAdPlaying, getIsLivePremiere, setIsAdPlaying, checkVideoIDChange, getVideoID, getYouTubeVideoID, setupVideoModule, checkIfNewVideoID, isOnInvidious, isOnMobileYouTube, isOnYouTubeMusic, isOnYTTV, getLastNonInlineVideoID, triggerVideoIDChange, triggerVideoElementChange, getIsInline, getCurrentTime, setCurrentTime, getVideoDuration, verifyCurrentTime, waitForVideo } from "../maze-utils/src/video";
+import { getChannelIDInfo, getVideo, getIsAdPlaying, getIsLivePremiere, setIsAdPlaying, checkVideoIDChange, getVideoID, getYouTubeVideoID, setupVideoModule, checkIfNewVideoID, isOnInvidious, isOnYouTubeMusic, isOnYTTV, getLastNonInlineVideoID, triggerVideoIDChange, triggerVideoElementChange, getIsInline, getCurrentTime, setCurrentTime, getVideoDuration, verifyCurrentTime, waitForVideo } from "../maze-utils/src/video";
 import { Keybind, StorageChangesObject, isSafari, keybindEquals, keybindToString } from "../maze-utils/src/config";
 import { findValidElement } from "../maze-utils/src/dom"
 import { getHash, HashedValue } from "../maze-utils/src/hash";
@@ -49,7 +49,7 @@ import { hideDeArrowPromotion, tryShowingDeArrowPromotion } from "./dearrowPromo
 import { asyncRequestToServer } from "./utils/requests";
 import { isMobileControlsOpen } from "./utils/mobileUtils";
 import { defaultPreviewTime } from "./utils/constants";
-import { onVideoPage } from "../maze-utils/src/pageInfo";
+import { onMobile, onVideoPage } from "../maze-utils/src/pageInfo";
 import { getSegmentsForVideo } from "./utils/segmentData";
 import { getCategoryDefaultSelection, getCategorySelection } from "./utils/skipRule";
 import { getSkipProfileBool, getSkipProfileIDForTab, hideTooShortSegments, setCurrentTabSkipProfile } from "./utils/skipProfiles";
@@ -184,7 +184,7 @@ const skipNoticeContentContainer: ContentContainer = () => ({
     sponsorVideoID: getVideoID(),
     reskipSponsorTime,
     updatePreviewBar,
-    onMobileYouTube: isOnMobileYouTube(),
+    onMobileYouTube: onMobile(),
     sponsorSubmissionNotice: submissionNotice,
     resetSponsorSubmissionNotice,
     updateEditButtonsOnPlayer,
@@ -222,7 +222,7 @@ function messageListener(request: Message, sender: unknown, sendResponse: (respo
                 status: lastResponseStatus,
                 sponsorTimes: sponsorTimes.filter((segment) => getCategorySelection(segment).option !== CategorySkipOption.Disabled),
                 time: getCurrentTime() ?? 0,
-                onMobileYouTube: isOnMobileYouTube(),
+                onMobileYouTube: onMobile(),
                 videoID: getVideoID(),
                 loopedChapter: loopedChapter?.UUID,
                 channelID: getChannelIDInfo().id,
@@ -457,7 +457,7 @@ function resetValues() {
 function videoIDChange(): void {
     //setup the preview bar
     if (previewBar === null) {
-        if (isOnMobileYouTube()) {
+        if (onMobile()) {
             // Mobile YouTube workaround
             const observer = new MutationObserver(handleMobileControlsMutations);
             let controlsContainer = null;
@@ -602,7 +602,7 @@ function createPreviewBar(): void {
 
     if (el) {
         const chapterVote = new ChapterVote(voteAsync);
-        previewBar = new PreviewBar(el, isOnMobileYouTube(), isOnInvidious(), isOnYTTV(), chapterVote, () => importExistingChapters(true));
+        previewBar = new PreviewBar(el, onMobile(), isOnInvidious(), isOnYTTV(), chapterVote, () => importExistingChapters(true));
 
         updatePreviewBar();
     }
@@ -1177,7 +1177,7 @@ function setupSkipButtonControlBar() {
                 forceAutoSkip: true
             }),
             selectSegment,
-            onMobileYouTube: isOnMobileYouTube(),
+            onMobileYouTube: onMobile(),
             onYTTV: isOnYTTV(),
         });
     }
@@ -1190,7 +1190,7 @@ function setupCategoryPill() {
         categoryPill = new CategoryPill();
     }
 
-    categoryPill.attachToPage(isOnMobileYouTube(), isOnInvidious(), voteAsync);
+    categoryPill.attachToPage(onMobile(), isOnInvidious(), voteAsync);
 }
 
 async function sponsorsLookup(keepOldSubmissions = true, ignoreCache = false) {
@@ -1282,7 +1282,7 @@ function notifyPopupOfSegments(): void {
         status: lastResponseStatus,
         sponsorTimes: sponsorTimes.filter((segment) => getCategorySelection(segment).option !== CategorySkipOption.Disabled),
         time: getCurrentTime() ?? 0,
-        onMobileYouTube: isOnMobileYouTube(),
+        onMobileYouTube: onMobile(),
         videoID: getVideoID(),
         loopedChapter: loopedChapter?.UUID,
         channelID: getChannelIDInfo().id,
@@ -1292,7 +1292,7 @@ function notifyPopupOfSegments(): void {
 }
 
 function importExistingChapters(wait: boolean) {
-    if (!existingChaptersImported && !importingChaptersWaiting && onVideoPage() && !isOnMobileYouTube()) {
+    if (!existingChaptersImported && !importingChaptersWaiting && onVideoPage() && !onMobile()) {
         const waitCondition = () => getVideoDuration() && getExistingChapters(getVideoID(), getVideoDuration());
 
         if (wait && !document.hasFocus() && !importingChaptersWaitingForFocus && !waitCondition()) {
@@ -1824,7 +1824,7 @@ function skipToTime({v, skipTime, skippingSegments, openNotice, forceAutoSkip, u
             && skippingSegments[0].actionType === ActionType.Poi) {
         waitFor(() => skipButtonControlBar).then(() => {
             skipButtonControlBar.enable(skippingSegments[0]);
-            if (isOnMobileYouTube() || Config.config.skipKeybind == null) skipButtonControlBar.setShowKeybindHint(false);
+            if (onMobile() || Config.config.skipKeybind == null) skipButtonControlBar.setShowKeybindHint(false);
     
             activeSkipKeybindElement?.setShowKeybindHint(false);
             activeSkipKeybindElement = skipButtonControlBar;
@@ -1867,7 +1867,7 @@ function createSkipNotice(skippingSegments: SponsorTime[], autoSkip: boolean, un
         upcomingNotice?.close();
         upcomingNotice = null;
     }, unskipTime, startReskip, upcomingNoticeShown, voteNotice);
-    if (isOnMobileYouTube() || Config.config.skipKeybind == null) newSkipNotice.setShowKeybindHint(false);
+    if (onMobile() || Config.config.skipKeybind == null) newSkipNotice.setShowKeybindHint(false);
     skipNotices.push(newSkipNotice);
 
     activeSkipKeybindElement?.setShowKeybindHint(false);
@@ -2013,7 +2013,7 @@ async function createButtons(): Promise<void> {
 /** Creates any missing buttons on the player and updates their visiblity. */
 async function updateVisibilityOfPlayerControlsButton(): Promise<void> {
     // Not on a proper video yet
-    if (!getVideoID() || isOnMobileYouTube() || isOnYouTubeMusic()) return;
+    if (!getVideoID() || onMobile() || isOnYouTubeMusic()) return;
 
     await createButtons();
 
@@ -2031,7 +2031,7 @@ async function updateVisibilityOfPlayerControlsButton(): Promise<void> {
 /** Updates the visibility of buttons on the player related to creating segments. */
 function updateEditButtonsOnPlayer(): void {
     // Don't try to update the buttons if we aren't on a YouTube video page
-    if (!getVideoID() || isOnMobileYouTube() || isOnYouTubeMusic()) return;
+    if (!getVideoID() || onMobile() || isOnYouTubeMusic()) return;
 
     const buttonsEnabled = !(Config.config.hideVideoPlayerControls || isOnInvidious());
 
@@ -2829,7 +2829,7 @@ function showTimeWithoutSkips(skippedDuration: number): void {
     const selector =
         isOnInvidious()     ? ".vjs-duration" :
         isOnYTTV()          ? ".ypl-full-controls .ypmcs-control .time-info-bar" :
-        isOnMobileYouTube() ? ".ytwPlayerTimeDisplayContent" :
+        onMobile() ? ".ytwPlayerTimeDisplayContent" :
                               ".ytp-time-display.notranslate .ytp-time-wrapper .ytp-time-contents";
     const display = document.querySelector(selector);
     if (!display) return;
@@ -2842,7 +2842,7 @@ function showTimeWithoutSkips(skippedDuration: number): void {
         duration = document.createElement('span');
         duration.id = durationID;
 
-        if (isOnMobileYouTube()) {
+        if (onMobile()) {
             duration.style.paddingLeft = "4px";
             display.insertBefore(duration, display.lastChild);
         } else {

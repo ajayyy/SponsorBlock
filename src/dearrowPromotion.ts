@@ -1,7 +1,8 @@
 import { waitFor } from "../maze-utils/src";
 import { getYouTubeTitleNode } from "../maze-utils/src/elements";
 import { getHash } from "../maze-utils/src/hash";
-import { getVideoID, isOnInvidious, isOnMobileYouTube } from "../maze-utils/src/video";
+import { onMobile } from "../maze-utils/src/pageInfo";
+import { getVideoID, isOnInvidious } from "../maze-utils/src/video";
 import Config from "./config";
 import { Tooltip } from "./render/Tooltip";
 import { isDeArrowInstalled } from "./utils/crossExtension";
@@ -13,7 +14,7 @@ const showDeArrowPromotion = false;
 export async function tryShowingDeArrowPromotion() {
     if (showDeArrowPromotion
             && Config.config.showDeArrowPromotion
-            && !isOnMobileYouTube()
+            && !onMobile()
             && !isOnInvidious()
             && document.URL.includes("watch")
             && Config.config.showUpsells 
