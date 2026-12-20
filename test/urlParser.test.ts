@@ -33,6 +33,18 @@ describe("getStartTimeFromUrl", () => {
         expect(getStartTimeFromUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ&time_continue=123")).toBe(123);
     });
 
+    it("parses t as the first query parameter", () => {
+        expect(getStartTimeFromUrl("https://www.youtube.com/watch?t=123&v=dQw4w9WgXcQ")).toBe(123);
+    });
+
+    it("parses time_continue as the first query parameter", () => {
+        expect(getStartTimeFromUrl("https://www.youtube.com/watch?time_continue=123&v=dQw4w9WgXcQ")).toBe(123);
+    });
+
+    it("parses t on a short link", () => {
+        expect(getStartTimeFromUrl("https://youtu.be/dQw4w9WgXcQ?t=1m3s")).toBe(63);
+    });
+
     it("works with no time", () => {
         expect(getStartTimeFromUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ")).toBe(0);
     });
