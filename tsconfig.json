@@ -8,6 +8,8 @@
         "sourceMap": true,
         "outDir": "dist/js",
         "noEmitOnError": false,
+        "strictNullChecks": false,
+        "types": ["node", "chrome"],
         "typeRoots": [ "node_modules/@types" ],
         "resolveJsonModule": true,
         "jsx": "react",
