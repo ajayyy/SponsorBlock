@@ -1,6 +1,6 @@
 
 export function getStartTimeFromUrl(url: string): number {
-    const urlParams = new URLSearchParams(url);
+    const urlParams = new URL(url).searchParams;
     const time = urlParams?.get('t') || urlParams?.get('time_continue');
 
     return urlTimeToSeconds(time);
