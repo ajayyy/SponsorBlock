@@ -432,6 +432,27 @@
   opacity: 0;
 }
 
+/* High contrast modes replace background colors with the page color, which hides the switch */
+@media (forced-colors: active) {
+  .toggleSwitchContainer-switch {
+    forced-color-adjust: none;
+  }
+  .switchBg.white {
+    box-sizing: border-box;
+    background-color: Canvas;
+    border: 1px solid CanvasText;
+  }
+  .switchBg.green {
+    background-color: Highlight;
+  }
+  .switchDot {
+    background-color: CanvasText;
+  }
+  #toggleSwitch:checked ~ .switchDot {
+    background-color: HighlightText;
+  }
+}
+
 /*
  * Notice that appears when whitelisting a channel, that recommends
  * enabling the "Force Channel Check Before Skipping" option

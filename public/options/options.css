@@ -546,6 +546,50 @@ input:checked + .slider:before {
     border-radius: 50%;
 }
 
+/* High contrast modes replace background colors with the page color, which hides the switch.
+   The important flags stop the pride theme colors from overriding the system colors */
+@media (forced-colors: active) {
+    .slider {
+        forced-color-adjust: none;
+        background-color: Canvas !important;
+        border: 1px solid CanvasText;
+    }
+
+    .slider:before {
+        left: 3px;
+        bottom: 3px;
+        background-color: CanvasText;
+    }
+
+    input:checked + .slider {
+        background-color: Highlight !important;
+        border-color: Highlight;
+    }
+
+    input:checked + .slider:before {
+        background-color: HighlightText;
+    }
+
+    input:disabled + .slider {
+        border-color: GrayText;
+    }
+
+    input:disabled + .slider:before {
+        background-color: GrayText;
+    }
+
+    /* Tabs and buttons are also only drawn with a background color */
+    .tab-heading, .option-button {
+        border: 1px solid ButtonText;
+    }
+
+    .tab-heading.selected {
+        forced-color-adjust: none;
+        background-color: Highlight !important;
+        color: HighlightText;
+    }
+}
+
 
 
 /* Boilerplate CSS from https://ajay.app (edited) */
