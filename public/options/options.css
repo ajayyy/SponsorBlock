@@ -577,6 +577,17 @@ input:checked + .slider:before {
     input:disabled + .slider:before {
         background-color: GrayText;
     }
+
+    /* Tabs and buttons are also only drawn with a background color */
+    .tab-heading, .option-button {
+        border: 1px solid ButtonText;
+    }
+
+    .tab-heading.selected {
+        forced-color-adjust: none;
+        background-color: Highlight !important;
+        color: HighlightText;
+    }
 }
 
 
