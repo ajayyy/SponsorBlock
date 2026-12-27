@@ -105,7 +105,7 @@ export const PopupComponent = () => {
         <div id="sponsorblockPopup" className={Config.config.prideTheme ? "prideTheme" : ""}>
             {
                 window !== window.top &&
-                <button id="sbCloseButton" title="__MSG_closePopup__" className="sbCloseButton" onClick={() => {
+                <button id="sbCloseButton" title={chrome.i18n.getMessage("closePopup")} className="sbCloseButton" onClick={() => {
                     sendMessage({ message: "closePopup" });
                 }}>
                     <img src="icons/close.png" width="15" height="15" alt="Close icon"/>

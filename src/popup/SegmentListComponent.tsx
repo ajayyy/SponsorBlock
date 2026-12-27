@@ -265,7 +265,7 @@ function SegmentListItem({ segment, videoID, currentTime, isVip, loopedChapter, 
                         }}/>
                     <img
                         className="voteButton"
-                        title="Copy Segment ID"
+                        title={chrome.i18n.getMessage("copySegmentID")}
                         src={chrome.runtime.getURL("icons/clipboard.svg")}
                         onClick={async (e) => {
                             const stopAnimation = AnimationUtils.applyLoadingAnimation(e.currentTarget, 0.3);

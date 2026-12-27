@@ -262,6 +262,7 @@ class NoticeComponent extends React.Component<NoticeProps, NoticeState> {
                         key="skipNoticeTimerPaused"
                         className={this.state.countdownMode !== CountdownMode.Paused ? "sbhidden" : ""}
                         src={chrome.runtime.getURL("icons/pause.svg")}
+                        title={chrome.i18n.getMessage("paused")}
                         alt={chrome.i18n.getMessage("paused")} />
                 ),(
                     <img 
@@ -269,6 +270,7 @@ class NoticeComponent extends React.Component<NoticeProps, NoticeState> {
                         key="skipNoticeTimerStopped"
                         className={this.state.countdownMode !== CountdownMode.Stopped ? "sbhidden" : ""}
                         src={chrome.runtime.getURL("icons/stop.svg")}
+                        title={chrome.i18n.getMessage("manualPaused")}
                         alt={chrome.i18n.getMessage("manualPaused")} />
         )];
     }
