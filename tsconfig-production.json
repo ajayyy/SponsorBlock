@@ -8,6 +8,7 @@
         "sourceMap": true,
         "outDir": "dist/js",
         "noEmitOnError": false,
+        "types": ["node", "chrome", "firefox-webext-browser"],
         "typeRoots": [ "node_modules/@types" ],
         "resolveJsonModule": true,
         "jsx": "react",
