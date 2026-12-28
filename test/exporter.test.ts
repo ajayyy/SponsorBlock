@@ -307,4 +307,41 @@ describe("Import segments", () => {
             category: "chapter" as Category
         }]);
     });
+
+    it ("1:20 80s music", () => {
+        const input = ` 0:00 Intro
+                        1:20 80s music
+                        2:30 The 5 second rule`;
+
+        const result = importTimes(input, 8000);
+        expect(result).toMatchObject([{
+            segment: [0, 80],
+            description: "Intro",
+            category: "chapter" as Category
+        }, {
+            segment: [80, 150],
+            description: "80s music",
+            category: "chapter" as Category
+        }, {
+            segment: [150, 8000],
+            description: "The 5 second rule",
+            category: "chapter" as Category
+        }]);
+    });
+
+    it ("Best of the 80s - 1:20", () => {
+        const input = ` Best of the 80s - 1:20
+                        Best of the 90s - 2:30`;
+
+        const result = importTimes(input, 8000);
+        expect(result).toMatchObject([{
+            segment: [80, 150],
+            description: "Best of the 80s",
+            category: "chapter" as Category
+        }, {
+            segment: [150, 8000],
+            description: "Best of the 90s",
+            category: "chapter" as Category
+        }]);
+    });
 });

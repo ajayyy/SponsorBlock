@@ -34,12 +34,15 @@ function exportTime(segment: SponsorTime): string {
 
 export function importTimes(data: string, videoDuration: number): SponsorTime[] {
     const lines = data.split("\n");
-    const timeRegex = /(?:((?:\d+:)?\d+:\d+)+(?:\.\d+)?)|(?:\d+(?=s| second))/g;
-    const anyLineHasTime = lines.some((line) => timeRegex.test(line));
+    const timestampRegex = /((?:\d+:)?\d+:\d+)+(?:\.\d+)?/g;
+    const secondsRegex = /\d+(?=s| second)/g;
+    // Only look for plain seconds if there is no timestamp, otherwise titles like "80s music" are treated as times
+    const matchTimes = (line: string) => line.match(timestampRegex) ?? line.match(secondsRegex);
+    const anyLineHasTime = lines.some((line) => matchTimes(line) !== null);
 
     const result: SponsorTime[] = [];
     for (const line of lines) {
-        const match = line.match(timeRegex);
+        const match = matchTimes(line);
         if (match) {
             const startTime = getFormattedTimeToSeconds(match[0]);
             if (startTime !== null) {
