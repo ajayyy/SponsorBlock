@@ -1056,6 +1056,7 @@ function setupVideoListeners(video: HTMLVideoElement) {
             lastCheckTime = 0;
 
             if (playbackRateCheckInterval) clearInterval(playbackRateCheckInterval);
+            if (currentVirtualTimeInterval) clearInterval(currentVirtualTimeInterval);
 
             lastKnownVideoTime.videoTime = null;
             lastKnownVideoTime.preciseTime = null;
@@ -1129,7 +1130,8 @@ function updateVirtualTime() {
         let count = 0;
         let rawCount = 0;
         let lastTime = lastKnownVideoTime.videoTime;
-        let lastPerformanceTime = performance.now();
+        const start = performance.now();
+        let lastPerformanceTime = start;
 
         currentVirtualTimeInterval = setInterval(() => {
             const frameTime = performance.now() - lastPerformanceTime;
@@ -1155,6 +1157,11 @@ function updateVirtualTime() {
             }
 
             lastPerformanceTime = performance.now();
+
+            // Give up after some time
+            if (start - lastPerformanceTime > 5000) {
+                if (currentVirtualTimeInterval) clearInterval(currentVirtualTimeInterval);
+            }
         }, 1);
     }
 }
@@ -1945,7 +1952,6 @@ function createButton(baseID: string, title: string, callback: () => void, image
     newButton.appendChild(newButtonImage);
 
     // Add the button to player
-    console.log(controls)
     if (controls) controls.prepend(newButton);
 
     // Store the elements to prevent unnecessary querying
