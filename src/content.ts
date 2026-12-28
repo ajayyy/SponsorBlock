@@ -1124,7 +1124,8 @@ function updateVirtualTime() {
     lastKnownVideoTime.preciseTime = performance.now();
 
     // If on Firefox, wait for the second time change (time remains fixed for many "frames" for privacy reasons)
-    if (isFirefoxOrSafari()) {
+    // Skip if paused (or never played), the time won't change, and the play event will call this again
+    if (isFirefoxOrSafari() && !getVideo()?.paused) {
         let count = 0;
         let rawCount = 0;
         let lastTime = lastKnownVideoTime.videoTime;
