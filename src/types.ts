@@ -17,6 +17,7 @@ export interface ContentContainer {
         sponsorSubmissionNotice: SubmissionNotice;
         resetSponsorSubmissionNotice: (callRef?: boolean) => void;
         updateEditButtonsOnPlayer: () => void;
+        getPreviewTime: (index: number, offset: number) => number;
         previewTime: (time: number, unpause?: boolean) => void;
         videoInfo: VideoInfo;
         getRealCurrentTime: () => number;

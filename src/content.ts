@@ -188,6 +188,7 @@ const skipNoticeContentContainer: ContentContainer = () => ({
     sponsorSubmissionNotice: submissionNotice,
     resetSponsorSubmissionNotice,
     updateEditButtonsOnPlayer,
+    getPreviewTime: (index, offset) => utils.getPreviewTime(sponsorTimesSubmitting, index, offset, shouldAutoSkip),
     previewTime,
     videoInfo,
     getRealCurrentTime: getRealCurrentTime,

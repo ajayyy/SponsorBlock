@@ -1,5 +1,5 @@
 import Config, { VideoDownvotes } from "./config";
-import { SponsorTime, BackgroundScriptContainer, Registration, VideoID, SponsorHideType } from "./types";
+import { ActionType, SponsorTime, BackgroundScriptContainer, Registration, VideoID, SponsorHideType } from "./types";
 
 import { getHash, HashedValue } from "../maze-utils/src/hash";
 import { waitFor } from "../maze-utils/src";
@@ -190,6 +190,21 @@ export default class Utils {
         return this.getMergedTimestamps(timestamps).reduce((acc, range) => {
             return acc + range[1] - range[0];
         }, 0);
+    }
+
+    getPreviewTime(segments: SponsorTime[], index: number, offset: number, shouldAutoSkip: (segment: SponsorTime) => boolean): number {
+        const [start, end] = segments[index].segment;
+        const canSkip = (s: SponsorTime) => s.actionType === ActionType.Skip && s.hidden === SponsorHideType.Visible
+            && s.segment.length === 2 && shouldAutoSkip(s);
+
+        // There is no lead-in to play before a chain starting at zero.
+        if (segments.some(s => s.segment[0] === 0) && canSkip(segments[index])) {
+            const openingSkip = this.getMergedTimestamps(segments.filter(canSkip).map(s => s.segment))
+                .find(([from]) => from === 0);
+            if (openingSkip && start <= openingSkip[1]) return openingSkip[1];
+        }
+
+        return start === 0 ? end : start - offset;
     }
 
     getSponsorIndexFromUUID(sponsorTimes: SponsorTime[], UUID: string): number {

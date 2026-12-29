@@ -712,19 +712,16 @@ class SponsorTimeEditComponent extends React.Component<SponsorTimeEditProps, Spo
     }
 
     previewTime(ctrlPressed = false, shiftPressed = false, skipToEndTime = false): void {
-        const sponsorTimes = this.props.contentContainer().sponsorTimesSubmitting;
+        const content = this.props.contentContainer();
         const index = this.props.index;
         let seekTime = defaultPreviewTime;
         if (ctrlPressed) seekTime = 0.5;
         if (shiftPressed) seekTime = 0.25;
 
-        const startTime = sponsorTimes[index].segment[0];
-        const endTime = sponsorTimes[index].segment[1];
-
-        // If segment starts at 0:00, start playback at the end of the segment
-        const skipTime = (startTime === 0 || skipToEndTime) ? endTime : (startTime - (seekTime * getVideo().playbackRate));
-
-        this.props.contentContainer().previewTime(skipTime, !skipToEndTime);
+        const [startTime, endTime] = content.sponsorTimesSubmitting[index].segment;
+        const skipTime = skipToEndTime ? endTime
+            : content.getPreviewTime(index, startTime === 0 ? 0 : seekTime * getVideo().playbackRate);
+        content.previewTime(skipTime, !skipToEndTime);
     }
 
     inspectTime(): void {
