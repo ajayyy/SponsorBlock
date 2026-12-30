@@ -2,4 +2,8 @@
 
 To test this pull request, follow the [instructions in the wiki](https://github.com/ajayyy/SponsorBlock/wiki/Testing-a-Pull-Request).
 
+Screenshot of this change being tested:
+
+INSERT PHOTO HERE
+
 ***
