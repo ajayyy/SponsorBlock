@@ -322,7 +322,7 @@ export default class Utils {
         const entries = Object.entries(allDownvotes);
         if (entries.length > 10000) {
             let min: [string, VideoDownvotes] = null;
-            for (let i = 0; i < entries[0].length; i++) {
+            for (let i = 0; i < entries.length; i++) {
                 if (min === null || entries[i][1].lastAccess < min[1].lastAccess) {
                     min = entries[i];
                 }
